@@ -389,6 +389,14 @@ const scenarios = {
         check('the window on the second screen stays put', rect(c) === there && c.get_monitor() === second() && c.showing_on_its_workspace(), rect(c));
         await clickMaximize(b);
         check('restore: back on the desktop', await until(() => at(b) === 0 && active() === 0 && barShown()), state(b));
+        await settled();
+
+        await clickMaximize(b);
+        await until(() => at(b) === 1 && fills());
+        await settled();
+        b.move_to_monitor(second());
+        check('sent to the second screen: the first one goes back to its desktop',
+            await until(() => b.get_monitor() === second() && active() === 0 && barShown() && manager.n_workspaces === 2), state(b));
     },
 
     // With Zorin's taskbar, which moves the bar to the bottom.

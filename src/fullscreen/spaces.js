@@ -50,7 +50,11 @@ export class Spaces {
             'size-change', (_wm, actor, change) => this._onSizeChange(actor, change), this);
         global.display.connectObject(
             'grab-op-begin', () => this._onDragBegin(),
-            'grab-op-end', () => this._onDragEnd(), this);
+            'grab-op-end', () => this._onDragEnd(),
+            'window-left-monitor', (_display, _monitor, win) => this._later(() => {
+                if (spaces.has(win) && !win.is_on_primary_monitor())    // sent to another screen
+                    this._retreat(this._forget(win));
+            }), this);
         global.workspace_manager.connectObject('active-workspace-changed', () => this._changed(), this);
         this._changed();
     }
