@@ -17,7 +17,7 @@ Every work item lives here. The handoff points to items by ID and doesn't repeat
 
 | ID | Item | Type | Pri | Status | Who | Link | Notes |
 |---|---|---|---|---|---|---|---|
-| T-001 | Try it on the MacBook | test | P0 | owner-test | Owner | [README](../README.md) | The first version is installed. Left: run `bash install.sh` for the new one, log out and in, `mlf doctor`, then: ⌥G types ©, F3, F4, ⇧⌘3, ⌘C/⌘V in Brave and Terminal, ⌃C in Terminal, ⌘Tab held, ⌘Space, ⌘click in Files, ⌥← in a text field, ⌃← workspaces, Magic Keyboard over Bluetooth, lock screen, suspend and resume |
+| T-001 | Try it on the MacBook | test | P0 | owner-test | Owner | [README](../README.md) | Installed 2026-12-24 00:17. Left: log out and in, `mlf doctor`, then: ⌥G types ©, F3, F4, ⇧⌘3, ⌘C/⌘V in Brave and Terminal, ⌃C in Terminal, ⌘Tab held, ⌘Space, ⌘click in Files, ⌥← in a text field, ⌃← workspaces, Magic Keyboard over Bluetooth, lock screen, suspend and resume |
 | T-002 | CI job for the unit tests | build | P1 | todo | AI | | |
 | T-003 | Point the older setup project at this one | docs | P1 | blocked | AI | | After T-001. Its keyboard installers would put the old config back |
 | T-012 | Try it on a real Linux Mint machine | test | P2 | todo | Owner | [research](research/linux-mint.md) | Only a VM so far; Mint 22 and Wayland untested |
