@@ -12,7 +12,7 @@ if [[ -z "${MLF_INNER:-}" ]]; then
   OUT="$(mkdir -p "${1:-/tmp}" && cd "${1:-/tmp}" && pwd)"
   shift || true
   scenarios=("$@")
-  [[ $# -gt 0 ]] || scenarios=(button f11 bar windows drag taskbar monitors)
+  [[ $# -gt 0 ]] || scenarios=(multitask f11 button bar windows drag taskbar monitors)
   W="$(mktemp -d)"
   trap 'for d in "$W"/*/run/doc; do fusermount3 -uz "$d" 2>/dev/null || true; done; sleep 0.5; rm -rf "${W:?}" 2>/dev/null || { sleep 1; rm -rf "${W:?}"; }' EXIT
   pids=()
@@ -56,6 +56,7 @@ echo '{"uuid":"driver@test","name":"driver","description":"test driver","shell-v
 gsettings set org.gnome.shell welcome-dialog-last-shown-version 999
 gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:minimize,maximize,close'
 gsettings set org.gnome.mutter dynamic-workspaces true
+gsettings set org.gnome.desktop.wm.keybindings toggle-fullscreen "['<Super>F11']"     # what Control+Command+F sends
 gsettings set org.gnome.shell enabled-extensions "[${with:+'$with', }'$UUID', 'driver@test']"
 screens=(--virtual-monitor 1280x900)
 [[ "$MLF_SCENARIO" != monitors ]] || screens+=(--virtual-monitor 1280x900)

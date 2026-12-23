@@ -51,10 +51,9 @@ a=Gtk.Application(application_id="${appId}"); a.connect("activate",go); a.run()`
     return find();
 }
 
-// Opens them together, then waits out the "restoring its old size" period once.
 async function openAll(...ids) {
     const windows = await Promise.all(ids.map(id => open(id)));
-    await sleep(1200);
+    await settled();
     return windows;
 }
 
@@ -191,6 +190,17 @@ const scenarios = {
         await push(0, -3, 3);
         await sleep(400);
         check('touching the edge lightly does nothing', !panelBox.visible);
+        // Full screen can start with the pointer resting on the edge. It must not stick there.
+        b.unmaximize(Meta.MaximizeFlags.BOTH);
+        await until(() => at(b) === 0);
+        await settled();
+        await moveTo(640, 0);
+        b.maximize(Meta.MaximizeFlags.BOTH);
+        await until(() => inSpace(b));
+        await settled();
+        await push(3, 2, 12);
+        const pointer = () => global.get_pointer().slice(0, 2).join(',');
+        check('the pointer leaves the edge diagonally', await until(() => pointer() === '676,24', 1000), `at ${pointer()}`);
         await moveTo(640, 5);
         await push(0, -12);
         check('pushing the edge shows it', await until(barShown, 1000), state(b));
@@ -243,13 +253,64 @@ const scenarios = {
 
         await focus(a);
         await clickMaximize(a);
-        check('alone: fills the screen where it is', await until(() => at(a) === 0 && rect(a) === FULL && !panelBox.visible), state(a));
+        check('alone: gets a new desktop too', await until(() => inSpace(a)), state(a));
         await settled();
+        check('alone: its old desktop is still there, empty', manager.n_workspaces === 3, state(a));
         const d = await open('test.Delta');
-        check('alone: a new app goes to the next desktop', await until(() => at(d) === 1 && active() === 1 && barShown()), state(d));
-        await goTo(0);
+        check('alone: a new app goes to the old desktop', await until(() => at(d) === 0 && active() === 0 && barShown()), state(d));
+        await goTo(1);
         await clickMaximize(a);
-        check('alone: restores in place', await until(() => at(a) === 0 && rect(a) !== FULL && barShown()), state(a));
+        check('alone: restores to the old desktop', await until(() => at(a) === 0 && active() === 0 && rect(a) !== FULL && barShown()), state(a));
+    },
+
+    // Several apps, each on a desktop of its own.
+    async multitask() {
+        const wins = await openAll('test.Alpha', 'test.Beta', 'test.Gamma');
+        const [a, b, c] = wins;
+        const sizes = wins.map(rect);
+        const fullAt = (win, i) => at(win) === i && active() === i && rect(win) === FULL && !panelBox.visible;
+        for (const [i, win] of wins.entries()) {
+            await goTo(0);
+            await focus(win);
+            await clickMaximize(win);
+            check(`app ${i + 1} gets desktop ${i + 2}`, await until(() => fullAt(win, i + 1)), state(win));
+            await settled();
+        }
+        check('the first desktop is still there, empty', manager.n_workspaces === 5 && at(a) === 1 && at(b) === 2, state(c));
+        Main.overview.show();
+        await sleep(800);
+        await shot('overview');
+        Main.overview.hide();
+        await settled();
+        for (const [i, win] of wins.entries()) {
+            await goTo(i + 1);
+            check(`switching to desktop ${i + 2} shows app ${i + 1}`, fullAt(win, i + 1) && global.display.focus_window === win, state(win));
+        }
+        await goTo(2);
+        close(b);
+        check('closing one goes to the first desktop, the others stay', await until(() => active() === 0 && barShown() && at(a) === 1 && at(c) === 2 && rect(a) === FULL), state(a));
+        await settled();
+
+        const chord = async () => {
+            await key(Clutter.KEY_Super_L, Clutter.KeyState.PRESSED);
+            await key(Clutter.KEY_F11);
+            await key(Clutter.KEY_Super_L, Clutter.KeyState.RELEASED);
+        };
+        await goTo(2);
+        await chord();
+        check('⌃⌘F leaves full screen', await until(() => at(c) === 0 && active() === 0 && rect(c) === sizes[2] && barShown()), state(c));
+        await settled();
+        await chord();
+        check('⌃⌘F is the button, not F11', await until(() => fullAt(c, 2)) && !c.is_fullscreen(), `${state(c)} fullscreen ${c.is_fullscreen()}`);
+        await settled();
+        await goTo(1);
+        await clickMaximize(a);
+        await until(() => at(a) === 0);
+        await settled();
+        await goTo(1);
+        await chord();
+        check('everything back on one desktop, none left over', await until(() => at(a) === 0 && at(c) === 0 && manager.n_workspaces === 2), state(c));
+        check('at their old sizes', rect(a) === sizes[0] && rect(c) === sizes[2], `${rect(a)} ${rect(c)}`);
     },
 
     // Real full screen (F11, video), and the cases that must stay ordinary.
@@ -286,8 +347,10 @@ const scenarios = {
         await settled();
         check('dropped on the top edge: plain maximise', isPlain(b) && barShown(), state(b));
         const c = await open('test.Gamma', {maximized: true});
+        check('opens maximised, as it was last closed: own desktop', await until(() => inSpace(c)), state(c));
         await settled();
-        check('opens maximised: left alone', isPlain(c) && barShown(), state(c));
+        await clickMaximize(c);
+        check('and the button takes it out', await until(() => at(c) === 0 && active() === 0 && barShown()), state(c));
     },
 
     // With Zorin's window tiling, which makes a tile of a window dropped on the top edge.

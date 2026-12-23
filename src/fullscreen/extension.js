@@ -1,10 +1,13 @@
 import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {Bars} from './bars.js';
 import {Spaces} from './spaces.js';
+
+const SHORTCUT = 'toggle-fullscreen';
 
 export default class MacFullScreen extends Extension {
     enable() {
@@ -27,11 +30,29 @@ export default class MacFullScreen extends Extension {
             else
                 original.call(this, data);
         });
+        // GNOME removes empty desktops. The one a full-screen window came from has to be there to go
+        // back to, so it counts as in use for as long as the check runs.
+        this._injections.overrideMethod(Main.wm._workspaceTracker, '_checkWorkspaces', original => function () {
+            const kept = [...spaces.origins()].filter(ws => !ws._keepAliveId);
+            kept.forEach(ws => (ws._keepAliveId = -1));
+            try {
+                return original.call(this);
+            } finally {
+                kept.forEach(ws => (ws._keepAliveId = 0));
+            }
+        });
+        // Control+Command+F. GNOME's own version is the F11 kind, where apps hide their toolbars.
+        Main.wm.setCustomKeybindingHandler(SHORTCUT, Shell.ActionMode.NORMAL, () => {
+            const win = global.display.focus_window;
+            if (win)
+                spaces.toggle(win);
+        });
         spaces.enable();
     }
 
     disable() {
         // Also runs when the screen locks. Spaces remembers its windows until the unlock.
+        Meta.keybindings_set_custom_handler(SHORTCUT, null);
         this._spaces.disable();
         this._injections.clear();
         this._bars.destroy();

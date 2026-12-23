@@ -37,7 +37,8 @@ class Wizard(unittest.TestCase):
     def run_(self, *cmd, code=0):
         r = subprocess.run(cmd, env=self.env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
         self.assertEqual(r.returncode, code, r.stdout + r.stderr)
-        return (r.stdout + r.stderr).strip()
+        # GLib warns on stderr when the machine is out of file watchers. Only read it for our own errors.
+        return (r.stderr if code else r.stdout).strip()
 
     def cli(self, *args, code=0):
         return self.run_("/usr/bin/python3", "-I", str(self.repo / "src/wizard/features.py"), *args, code=code)

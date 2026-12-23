@@ -150,12 +150,15 @@ export class Bars {
         this._barriersKey = key;
         this._clearBarriers();
         for (const bar of wanted) {
+            // The directions a barrier lets through. Without the ones along it, a pointer that was
+            // already on the edge sticks there unless it moves away at a right angle.
             const {POSITIVE_X, NEGATIVE_X, POSITIVE_Y, NEGATIVE_Y} = Meta.BarrierDirection;
+            const sideways = POSITIVE_X | NEGATIVE_X, upDown = POSITIVE_Y | NEGATIVE_Y;
             const [x1, y1, x2, y2, directions] = {
-                top: [x, y, x + width, y, POSITIVE_Y],
-                bottom: [x, y + height, x + width, y + height, NEGATIVE_Y],
-                left: [x, y, x, y + height, POSITIVE_X],
-                right: [x + width, y, x + width, y + height, NEGATIVE_X],
+                top: [x, y, x + width, y, sideways | POSITIVE_Y],
+                bottom: [x, y + height, x + width, y + height, sideways | NEGATIVE_Y],
+                left: [x, y, x, y + height, upDown | POSITIVE_X],
+                right: [x + width, y, x + width, y + height, upDown | NEGATIVE_X],
             }[this._edgeOf(bar)];
             const barrier = new Meta.Barrier({backend: global.backend, x1, y1, x2, y2, directions});
             const pressure = new PressureBarrier(PUSH_PX, PUSH_MS, Shell.ActionMode.NORMAL);

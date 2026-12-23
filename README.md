@@ -66,11 +66,13 @@ Tick the macOS features you want, press Apply, and log out and back in. Open **m
 
 ## Full-screen desktops
 
-The maximise button gives a window its own desktop and the whole screen, like the green button on a Mac. Press it again to go back.
+The maximise button creates a new desktop, moves the app there and fills the screen, like the green button on a Mac. Press it again to go back. Do it with several apps and each has its own desktop, in the order you opened them: ⌃← and ⌃→ move between them.
 
 - **Top bar:** push the pointer against the top of the screen. It stays while you use it.
+- **Keyboard:** ⌃⌘F does the same as the button.
+- **Your first desktop** stays where it is, even when it's empty. Newly opened apps go there. An app that was full screen when you closed it opens full screen again.
 - **Just maximise:** hold Option while you press the button, or drop the window on the top edge.
-- **F11 and videos** get their own desktop too.
+- **Videos** get their own desktop while they play full screen. The F11 key still belongs to the app.
 
 It needs GNOME 46. On a second screen the button only maximises. [How it compares with macOS](docs/research/fullscreen.md).
 

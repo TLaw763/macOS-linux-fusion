@@ -60,7 +60,7 @@ A separate GNOME extension, `src/fullscreen/`, with no service and no root part.
 | `bars.js` | Hides the top bar (or Zorin's taskbar) there, and slides it in when the pointer pushes against its edge |
 | `extension.js` | Joins them, and drops the bar's reserved space on those workspaces only |
 
-It replaces two of the shell's internal methods while it is on: `Workspace.set_builtin_struts` and `LayoutManager._updateActorVisibility`. Those can change between GNOME versions, so `metadata.json` lists only versions it was tested on. Locking the screen turns extensions off, so `spaces.js` remembers its windows until the unlock.
+It replaces three of the shell's internal methods while it is on: `Workspace.set_builtin_struts`, `LayoutManager._updateActorVisibility` and `WorkspaceTracker._checkWorkspaces`, which would remove the empty desktop a full-screen app came from. It also takes over GNOME's `toggle-fullscreen` shortcut, which ⌃⌘F sends. Those can change between GNOME versions, so `metadata.json` lists only versions it was tested on. Locking the screen turns extensions off, so `spaces.js` remembers its windows until the unlock.
 
 ## Setup wizard
 

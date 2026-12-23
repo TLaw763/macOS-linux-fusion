@@ -8,21 +8,23 @@ On Linux "full screen" (F11) tells the app to hide everything that isn't content
 
 So the window stays **maximised**, on **a workspace of its own**, where the top bar's reserved space is taken away. GNOME stores that reserved space per workspace (`Meta.Workspace.set_builtin_struts`), so other desktops keep theirs. The app keeps its tabs and buttons, and the same button goes back.
 
-Real full screen (F11, a video) also gets its own workspace, as on macOS.
+The button and ⌃⌘F never use the F11 kind. When an app asks for it itself, for a video for example, that gets its own workspace too, as on macOS.
 
 ## What happens when
 
 | On macOS | Here |
 |---|---|
-| Green button | Maximise button: new workspace to the right of the current one |
+| Green button, or ⌃⌘F | Maximise button, or ⌃⌘F: a new workspace, after the desktop and the full-screen apps already there |
+| The desktop stays, even empty | The same. GNOME would remove it, so the extension holds on to it |
+| An app that was full screen opens full screen again | The same, for any window that opens maximised |
 | Green button again | Back on the old desktop, at the old size. The workspace disappears |
-| ⌥ + green button zooms | Option or Command held: an ordinary maximise. So are windows dropped on the top edge, and windows that open maximised |
+| ⌥ + green button zooms | Option or Command held: an ordinary maximise. So is a window dropped on the top edge |
 | Pointer to the top shows the menu bar | Push against the top edge: the top bar slides in, solid, over the app. It stays while the pointer is on it or one of its menus is open |
 | Another app opens on a desktop | The same. Extra windows of the same app, such as a sign-in popup, stay with it |
 | Close or hide the window | Back to the desktop |
 
 Differences:
-- A window that is alone on its desktop fills the screen where it is. GNOME deletes empty workspaces, so there would be no desktop left to come back to.
+- GNOME opens a window maximised when it would cover most of the screen anyway. That window gets its own desktop too.
 - The app doesn't move down when the bar appears.
 - A second screen has no workspaces of its own in GNOME: there, maximise stays maximise.
 - With a fixed number of workspaces (GNOME Settings, Multitasking) nothing changes.
@@ -33,4 +35,4 @@ Extensions for each half: [Maximize To Workspace](https://extensions.gnome.org/e
 
 ## Checked with real apps
 
-In a hidden GNOME Shell: Brave keeps its tabs and address bar, fills the screen and goes back. Text Editor resizes as quickly as without the extension (61 to 116 ms with, 69 to 383 ms without). Files hung in the hidden session because services it needs weren't there, so it still needs a look on the real desktop.
+In a hidden GNOME Shell: Brave keeps its tabs and address bar, fills the screen and goes back. Text Editor resizes as quickly as without the extension (61 to 116 ms with, 69 to 383 ms without). Files fills the screen and goes back.

@@ -1,4 +1,5 @@
-// Gives a window its own workspace while it is maximised or full screen.
+// Gives a window its own workspace while it is maximised or full screen: create a desktop, move
+// the window there, fill the screen, and undo all three when it is restored.
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
@@ -6,17 +7,14 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-// A window that maximises itself this soon after opening is restoring its old size: nobody clicked.
-const OPENING_MS = 1000;
 // Snapping to the top edge maximises just after the drag ends. That isn't the button either.
 const AFTER_DRAG_MS = 200;
 const PLAIN_MODIFIERS = Clutter.ModifierType.MOD1_MASK | Clutter.ModifierType.MOD4_MASK | Clutter.ModifierType.SUPER_MASK;
 
-// window -> {ws, origin, kind}. `origin` is the desktop to go back to, or null if the window
-// was alone and stayed where it was. Outlives disable(), because locking the screen calls that.
+// window -> {ws, origin, kind}. `origin` is the desktop to go back to. Outlives disable(),
+// because locking the screen calls that.
 const spaces = new Map();
 
-const now = () => GLib.get_monotonic_time() / 1000;
 const isMaximized = win => win.get_maximized() === Meta.MaximizeFlags.BOTH;
 
 function workspaces() {
@@ -38,7 +36,7 @@ export class Spaces {
         this._dragged = new Set();
 
         const actors = global.get_window_actors();
-        actors.forEach(actor => (actor._mlfShown = 0));
+        actors.forEach(actor => (actor._mlfShown = true));
         const alive = new Set(actors.map(actor => actor.meta_window));
         for (const [win, {ws}] of spaces) {
             if (alive.has(win) && win.get_workspace() === ws && (isMaximized(win) || win.is_fullscreen()))
@@ -93,11 +91,32 @@ export class Spaces {
             return;
         }
         const kind = change === Meta.SizeChange.FULLSCREEN ? 'fullscreen' : 'maximize';
-        const opening = actor._mlfShown === undefined || now() - actor._mlfShown < OPENING_MS;
         // As on macOS, Option makes the button a plain "zoom". Command covers the tiling shortcuts.
-        const plain = kind === 'maximize' && global.get_pointer()[2] & PLAIN_MODIFIERS;
-        if (change !== Meta.SizeChange.MONITOR_MOVE && !opening && !plain)
+        const plain = kind === 'maximize' && win !== this._toggling && global.get_pointer()[2] & PLAIN_MODIFIERS;
+        // A window that isn't on screen yet waits for _onMap.
+        if (change !== Meta.SizeChange.MONITOR_MOVE && actor._mlfShown && !plain)
             this._later(() => this._enter(win, kind));
+    }
+
+    /** The keyboard's way in and out (Control+Command+F): the same as the maximise button. */
+    toggle(win) {
+        if (spaces.has(win)) {
+            if (win.is_fullscreen())
+                win.unmake_fullscreen();
+            if (win.get_maximized())
+                win.unmaximize(Meta.MaximizeFlags.BOTH);
+        } else if (isMaximized(win)) {
+            this._enter(win, 'maximize');
+        } else if (win.can_maximize()) {
+            this._toggling = win;           // its own keys are still held down
+            win.maximize(Meta.MaximizeFlags.BOTH);
+            this._toggling = null;
+        }
+    }
+
+    /** Desktops that full-screen windows came from. They stay, even empty, as on macOS. */
+    origins() {
+        return new Set([...spaces.values()].map(({origin}) => origin).filter(ws => this._isDesktop(ws)));
     }
 
     _onDragBegin() {
@@ -124,21 +143,21 @@ export class Spaces {
             win.is_on_all_workspaces() || !win.is_on_primary_monitor() || !Meta.prefs_get_dynamic_workspaces())
             return;
 
-        if (windowsOn(from).every(w => w === win)) {
-            spaces.set(win, {ws: from, origin: null, kind});
-            this._changed();
-        } else {
-            const time = global.get_current_time();
-            const wasActive = from.active;
-            const origin = this.isSpace(from) ? this._desktopNear(from) : from;
-            const ws = global.workspace_manager.append_new_workspace(false, time);
-            global.workspace_manager.reorder_workspace(ws, from.index() + 1);
-            spaces.set(win, {ws, origin, kind});
-            this._changed();                // before the move, so the window is resized once
-            win.change_workspace(ws);
-            if (wasActive)
-                ws.activate_with_focus(win, time);
-        }
+        const time = global.get_current_time();
+        const wasActive = from.active;
+        const origin = this._desktopOf(from);
+        // After the full-screen apps already there, so they line up in the order they were opened.
+        let index = (origin ?? from).index() + 1;
+        const all = workspaces();
+        while (index < all.length && this.isSpace(all[index]))
+            index++;
+        const ws = global.workspace_manager.append_new_workspace(false, time);
+        global.workspace_manager.reorder_workspace(ws, index);
+        spaces.set(win, {ws, origin, kind});
+        this._changed();                    // before the move, so the window is resized once
+        win.change_workspace(ws);
+        if (wasActive)
+            ws.activate_with_focus(win, time);
         this._watch(win);
     }
 
@@ -187,11 +206,16 @@ export class Spaces {
         });
     }
 
-    // Another app opened a window while a full-screen one was showing. It belongs on a desktop.
     _onMap(actor) {
-        actor._mlfShown = now();
+        actor._mlfShown = true;
         const win = actor.meta_window;
         this._later(() => {
+            // It was full screen when it was last closed, so it is again.
+            if (win.is_fullscreen() || isMaximized(win)) {
+                this._enter(win, win.is_fullscreen() ? 'fullscreen' : 'maximize');
+                return;
+            }
+            // Another app opened a window while a full-screen one was showing. It belongs on a desktop.
             const ws = win.get_workspace();
             if (!ws || !this.isSpace(ws) || spaces.has(win) || !windowsOn(ws).includes(win) || win.get_transient_for())
                 return;
@@ -200,7 +224,7 @@ export class Spaces {
             const owners = [...spaces].filter(([, space]) => space.ws === ws);
             if (owners.some(([owner]) => tracker.get_window_app(owner) === app))
                 return;                     // the app's own extra window, such as a sign-in popup
-            const desktop = owners.map(([, space]) => space.origin).find(o => this._isDesktop(o)) ?? this._desktopNear(ws);
+            const desktop = this._desktopOf(ws);
             if (!desktop)
                 return;
             const wasActive = ws.active;
@@ -214,8 +238,14 @@ export class Spaces {
         return !!ws && workspaces().includes(ws) && !this.isSpace(ws);
     }
 
-    _desktopNear(ws) {
+    // The desktop that belongs with a workspace: itself, or where its full-screen window came from.
+    _desktopOf(ws) {
+        if (!this.isSpace(ws))
+            return ws;
+        const origin = [...spaces.values()].filter(space => space.ws === ws).map(space => space.origin)
+            .find(o => this._isDesktop(o));
         const distance = other => Math.abs(other.index() - ws.index());
-        return workspaces().filter(other => !this.isSpace(other)).sort((a, b) => distance(a) - distance(b))[0] ?? null;
+        return origin ?? workspaces().filter(other => !this.isSpace(other))
+            .sort((a, b) => distance(a) - distance(b))[0] ?? null;
     }
 }
