@@ -1,0 +1,7 @@
+{
+  "terminal": "^(gnome-terminal|org\\.gnome\\.(terminal|console|ptyxis)|kgx|kitty|alacritty|foot(?![a-z])|xterm|konsole|org\\.kde\\.konsole|tilix|com\\.gexperts\\.tilix|terminator|ghostty|com\\.mitchellh\\.ghostty|org\\.wezfurlong\\.wezterm|xfce4-terminal|warp(?![a-z])|dev\\.warp)",
+  "files": "^(org\\.gnome\\.nautilus|nautilus|nemo|thunar|org\\.kde\\.dolphin)",
+  "browser": "^(brave|google-chrome|chrome-|chromium|org\\.chromium|firefox|org\\.mozilla|librewolf|zen(?![a-z])|vivaldi|microsoft-edge|msedge|opera(?![a-z])|epiphany|org\\.gnome\\.epiphany)",
+  "editor": "^(code(?![a-z])|codium|vscodium|cursor|windsurf|dev\\.zed|zed(?![a-z])|jetbrains-|sublime_text|emacs|com\\.t3tools\\.t3code|t3code)",
+  "passthrough": "^(steam_app_|gamescope|virt-manager|virt-viewer|remote-viewer|org\\.gnome\\.(boxes|connections)|virtualbox|vmware|qemu|org\\.remmina|remmina|rustdesk|com\\.moonlight|moonlight|parsec)"
+}

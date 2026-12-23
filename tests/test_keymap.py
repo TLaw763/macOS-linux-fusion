@@ -115,8 +115,13 @@ class Engine(unittest.TestCase):
         "cmd+c": "C-c", "cmd+v": "C-v", "cmd+z": "C-z", "cmd+shift+z": "C-S-z", "cmd+b": "C-b",
         "rcmd+c": "C-c", "cmd+left": "home", "cmd+shift+left": "S-home", "cmd+down": "C-end",
         "cmd+backspace": "S-home backspace", "opt+left": "C-left", "opt+shift+right": "C-S-right",
-        "ropt+left": "C-left", "opt+backspace": "C-backspace", "opt+f": "A-f",
-        "cmd+h": "M-h", "cmd+shift+4": "M-S-4", "cmd+ctl+q": "M-l", "ctl+cmd+f": "f11", "ctl+cmd+left": "M-left",
+        "ropt+left": "C-left", "opt+backspace": "C-backspace", "opt+f": "G-f", "ropt+f": "G-f", "opt+shift+e": "G-S-e", "opt+up": "C-up", "opt+enter": "A-enter",
+        "opt+shift+volumeup": "S-volumeup", "opt+shift+backspace": "C-S-backspace", "cmd+opt+shift+v": "C-S-v",
+        "cmd+h": "M-h", "cmd+shift+3": "M-sysrq", "cmd+shift+4": "M-S-sysrq", "cmd+ctl+q": "M-l", "ctl+cmd+f": "M-f11", "cmd+.": "esc",
+        "ctl+shift+cmd+4": "C-M-S-sysrq", "shift+cmd+ctl+3": "C-M-sysrq", "cmd+opt+m": "A-C-m", "cmd+ropt+m": "A-C-m",
+        "ctl+opt+space": "M-space", "opt+ctl+c": "A-C-c", "cmd+opt+esc": "C-S-esc", "cmd+opt+space": "M-e",
+        "scale": "M-f3", "cmd+scale": "M-d", "dashboard": "M-a", "search": "<M>", "ctl+down": "M-S-f3",
+        "ctl+cmd+left": "M-left",
         "cmd+opt+left": "C-pageup", "cmd+shift+]": "C-pagedown", "ctl+left": "A-C-left",
         "ctl+shift+left": "A-C-S-left", "ctl+tab": "C-tab", "ctl+c": "C-c",
         "ctl+a": "home", "ctl+shift+e": "S-end", "ctl+k": "S-end delete",
@@ -126,11 +131,11 @@ class Engine(unittest.TestCase):
         self.check(self.GUI)
 
     def test_pc_keyboard_is_identical(self):
-        self.check({k: v for k, v in self.GUI.items() if not k.startswith(("rcmd", "ropt"))}, layout="pc")
+        self.check({k: v for k, v in self.GUI.items() if "rcmd" not in k and "ropt" not in k}, layout="pc")
 
     def test_switchers_and_overview(self):
         self.check({"cmd+tab": "M-tab", "cmd+tab,tab,tab": "M-tab M-tab M-tab", "cmd+shift+tab": "M-S-tab",
-                    "cmd+tab,`": "M-tab M-S-tab", "cmd+`,`": "M-` M-`", "cmd+space": "<M>", "ctl+up": "<M>"})
+                    "cmd+tab,`": "M-tab M-S-tab", "cmd+`,`": "A-` A-`", "cmd+shift+`": "A-S-`", "cmd+space": "<M>", "ctl+up": "M-f3", "cmd+tab,q": "M-tab M-q"})
 
     def test_command_works_after_switching(self):
         self.assertEqual(self.press(["cmd+tab,tab", "cmd+c", "ctl+c"])[1:], [["C-c"], ["C-c"]])
@@ -140,9 +145,10 @@ class Engine(unittest.TestCase):
 
     def test_terminal(self):
         self.check({"cmd+c": "C-S-c", "cmd+v": "C-S-v", "cmd+t": "C-S-t", "cmd+d": "C-S-d", "cmd+k": "C-l",
-                    "cmd+1": "A-1", "cmd+tab": "M-tab", "cmd+shift+4": "M-S-4", "ctl+c": "C-c", "ctl+d": "C-d",
+                    "cmd+1": "A-1", "cmd+tab": "M-tab", "cmd+shift+4": "M-S-sysrq", "ctl+c": "C-c", "ctl+d": "C-d",
                     "ctl+a": "C-a", "ctl+z": "C-z", "opt+left": "A-b", "opt+backspace": "A-backspace",
-                    "ctl+right": "A-C-right"}, context="terminal")
+                    "ctl+right": "A-C-right", "cmd+.": "C-c", "opt+f": "A-f", "opt+.": "A-.", "ropt+3": "G-3",
+                    "ctl+cmd+f": "M-f11", "cmd+opt+esc": "C-S-esc", "ctl+up": "M-f3"}, context="terminal")
 
     def test_terminal_never_leaks_control_letters(self):
         letters = [f"cmd+{c}" for c in "abcdefgijlnopqrstuvwxyz"]
@@ -153,10 +159,16 @@ class Engine(unittest.TestCase):
         self.check({"cmd+c": "C-S-c", "ctl+c": "C-c", "opt+left": "A-b"}, context="terminal", layout="pc")
 
     def test_browser_files_editor(self):
-        self.check({"cmd+[": "A-left", "cmd+1": "A-1", "cmd+l": "C-l", "cmd+shift+t": "C-S-t"}, context="browser")
+        self.check({"cmd+[": "A-left", "cmd+1": "A-1", "cmd+l": "C-l", "cmd+shift+t": "C-S-t",
+                    "cmd+opt+i": "C-S-i", "cmd+opt+u": "C-u", "cmd+shift+j": "C-j", "cmd+shift+h": "A-home",
+                    "cmd+shift+backspace": "C-S-delete", "cmd+opt+c": "C-S-c", "cmd+opt+f": "C-k"}, context="browser")
         self.check({"cmd+up": "A-up", "cmd+down": "A-down", "cmd+backspace": "delete", "cmd+o": "C-o",
-                    "cmd+shift+.": "C-h", "cmd+shift+n": "C-S-n"}, context="files")
-        self.check({"cmd+c": "C-c", "ctl+d": "C-d", "ctl+a": "C-a", "cmd+ctl+f": "f11"}, context="editor")
+                    "cmd+shift+.": "C-h", "cmd+shift+n": "C-S-n",
+                    "cmd+d": "C-c C-v", "cmd+y": "space", "cmd+opt+backspace": "S-delete",
+                    "cmd+shift+backspace": "", "cmd+opt+s": "f9"}, context="files")
+        self.check({"cmd+c": "C-c", "ctl+d": "C-d", "ctl+a": "C-a", "cmd+ctl+f": "M-f11",
+                    "cmd+.": "C-.", "opt+up": "A-up", "opt+shift+down": "A-S-down", "opt+left": "C-left", "opt+z": "A-z",
+                    "cmd+opt+f": "A-C-f", "cmd+opt+left": "C-pageup"}, context="editor")
 
     def test_passthrough_is_as_printed(self):
         for layout in ("mac", "pc"):

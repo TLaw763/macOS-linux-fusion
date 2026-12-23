@@ -4,7 +4,7 @@
 Linux desktops copy the Windows keyboard: Control runs the shortcuts and Super belongs to the system. The owner's hands know macOS. The earlier fix translated 14 Command shortcuts and left the rest.
 
 ## Users
-The owner, on a MacBook Pro 11,5 and a desktop, both on Zorin OS 18.2.
+The owner, on a MacBook Pro 11,5 and a desktop, both on Zorin OS 18.2. Since D-011 also people on Linux Mint.
 
 ## What it does (in scope)
 1. Command is the main shortcut key everywhere; Control is secondary, as on macOS.
@@ -17,7 +17,7 @@ Later: other macOS features (see the tracker's ideas).
 
 ## Non-goals
 - A kernel module or a patched GNOME Settings package.
-- Desktops other than GNOME, for now.
+- Desktops other than GNOME and Cinnamon (D-011).
 - Copying Apple's artwork, fonts or sounds.
 
 ## Success criteria

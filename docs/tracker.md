@@ -17,18 +17,16 @@ Every work item lives here. The handoff points to items by ID and doesn't repeat
 
 | ID | Item | Type | Pri | Status | Who | Link | Notes |
 |---|---|---|---|---|---|---|---|
-| T-001 | Try it on the MacBook | test | P0 | owner-test | Owner | [README](../README.md) | Installed 2026-12-23 23:05. Left: log out and in, `mlf doctor`, then: ⌘C/⌘V in Brave and Terminal, ⌃C in Terminal, ⌘Tab held, ⌘Space, ⌘click in Files, ⌥← in a text field, ⌃← workspaces, Magic Keyboard over Bluetooth, lock screen, suspend and resume |
+| T-001 | Try it on the MacBook | test | P0 | owner-test | Owner | [README](../README.md) | Installed 2026-12-24 00:17. Left: log out and in, `mlf doctor`, then: ⌥G types ©, F3, F4, ⇧⌘3, ⌘C/⌘V in Brave and Terminal, ⌃C in Terminal, ⌘Tab held, ⌘Space, ⌘click in Files, ⌥← in a text field, ⌃← workspaces, Magic Keyboard over Bluetooth, lock screen, suspend and resume |
 | T-002 | CI job for the unit tests | build | P1 | todo | AI | | |
-| T-010 | Licence | decision | P1 | todo | Owner | D-010 | Without one, others may look at the code but not use it |
-| T-011 | Linux Mint (Cinnamon) support | feat | P2 | todo | Both | [research](research/linux-mint.md) | System half proven on Mint 27's base; the desktop half needs writing |
 | T-003 | Point the older setup project at this one | docs | P1 | blocked | AI | | After T-001. Its keyboard installers would put the old config back |
+| T-012 | Try it on a real Linux Mint machine | test | P2 | todo | Owner | [research](research/linux-mint.md) | Only a VM so far; Mint 22 and Wayland untested |
 | T-004 | Install on the desktop machine | test | P2 | todo | Owner | | It may run Xorg; the extension is only tested on Wayland |
 
 ## Inbox / ideas
 
 | ID | Idea | Raised (date, by) | Notes |
 |---|---|---|---|
-| T-005 | Special characters on Option (⌥G for ©) | 2026-12-23, AI | XKB has a `us(mac)` variant; needs Option to arrive as AltGr |
 | T-006 | Globe/Fn key (emoji, input source) | 2026-12-23, AI | keyd drops codes above 255; needs keyd or driver work |
 | T-007 | Choose an app's type in the settings window | 2026-12-23, AI | Today: `apps.json` |
 | T-008 | More macOS features: global menu bar, Quick Look, trackpad gestures, hot corners | 2026-12-23, owner: "later we can try port over more mac os features" | Owner picks |
@@ -37,4 +35,8 @@ Every work item lives here. The handoff points to items by ID and doesn't repeat
 
 | ID | Item | Done (date) | PR / SHA |
 |---|---|---|---|
+| T-010 | MIT licence | 2026-12-23 | PR #2 |
+| T-011 | Linux Mint (Cinnamon) support | 2026-12-23 | PR #2 |
+| T-005 | Special characters on Option | 2026-12-23 | PR #2 |
+| T-013 | Comparison with macOS, and what it turned up | 2026-12-23 | PR #2, [page](research/macos-comparison.md) |
 | T-009 | Research, keyboard mode, settings, installer and tests | 2026-12-23 | first commit |

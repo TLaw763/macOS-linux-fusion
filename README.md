@@ -1,41 +1,50 @@
 # macOS-linux-fusion
 
-macOS behaviour on Zorin OS, starting with the keyboard: Command runs your shortcuts and Control takes a secondary role, on every keyboard, in every app, including the login screen and text consoles.
+macOS behaviour on Zorin OS and Linux Mint, starting with the keyboard: Command runs your shortcuts and Control takes a secondary role, on every keyboard, in every app, including the login screen and text consoles.
 
 ![The settings window](docs/media/settings.png)
 
 ## Install
 
-For Zorin OS 18 (GNOME 46). Linux Mint isn't supported yet: the system half works there, the desktop half doesn't ([details](docs/research/linux-mint.md)). Run as your normal user; it asks for sudo.
+For Zorin OS 18 (GNOME 46) and Linux Mint 27 (Cinnamon 6.8). Run as your normal user; it asks for sudo.
 
 ```bash
 bash install.sh
 ```
 
-Log out and back in, then run `mlf doctor`. To remove it and restore the setup you had before: `bash install.sh --uninstall`.
+Log out and back in, then run `mlf doctor`. Run the same command again to update. To remove it and restore the setup you had before: `bash install.sh --uninstall`.
 
 **If the keyboard ever misbehaves:** hold Backspace + Escape + Enter to stop the remapping, or run `mlf off`.
 
 ## Use
 
-Turn it on or off from the system menu (the **macOS Keys** tile), or open **macOS Keyboard** from the app list for the settings.
+Turn it on or off from the system menu (the **macOS Keys** tile), or open **macOS Keyboard** from the app list for the settings. On Linux Mint the switch is in the panel, and the settings are a page in System Settings, under Hardware.
+
+![Linux Mint](docs/media/linux-mint.png)
 
 | Keys | Does |
 |---|---|
 | ⌘ + any letter | The app's own shortcut: ⌘C, ⌘V, ⌘S, ⌘F, ⌘W, ⌘Q… In terminals ⌘C copies and ⌃C still interrupts |
 | ⌘click | Select several items |
-| ⌘Tab, ⌘` | Switch apps, switch windows of one app |
-| ⌘Space, ⌃↑ | Overview and search |
+| ⌘Tab, ⌘` | Switch apps (windows on Mint), switch windows of one app |
+| ⌘Space | Search: the overview, or the menu on Mint |
+| ⌃↑ or F3, ⌃↓, F4 | All windows, workspaces, apps |
+| ⌘F3 | Show the desktop |
 | ⌘← → ↑ ↓ | Start or end of line, top or bottom of document |
-| ⌥← → , ⌥⌫ | Move or delete by word |
+| ⌥← → , ⌥⌫, ⌥↑ ↓ | Move or delete by word, move by paragraph |
+| ⌥ + letter | Special characters: ⌥G ©, ⌥E then E é, ⌥- – (US layout, outside terminals and editors) |
 | ⌃← → | Previous or next workspace (with ⇧: take the window along) |
 | ⌃A ⌃E ⌃K ⌃D… | macOS text editing keys, outside terminals and code editors |
 | ⌘H, ⌘M | Minimise |
-| ⇧⌘3, ⇧⌘4, ⇧⌘5 | Screenshot, or the screenshot tool |
+| ⇧⌘3, ⇧⌘4, ⇧⌘5 | Screenshot, or the screenshot tool (with ⌃ to the clipboard on Mint; GNOME always copies) |
+| ⌥⌘Esc | System Monitor, to force quit |
+| ⌘. | Escape; interrupts in terminals |
 | ⌃⌘Q, ⌃⌘F, ⌃⌘Space | Lock, full screen, emoji |
 | ⌃⌘ + arrows | Tile the window |
 | ⇧⌘[ , ⇧⌘] | Previous or next tab |
-| In Files | ⌘↑ parent folder, ⌘↓ open, Return rename, ⌘⌫ trash, ⌘I properties, ⇧⌘. hidden files |
+| In Files | ⌘↑ parent folder, ⌘↓ open, Return rename, ⌘D duplicate, ⌘Y preview, ⌘⌫ trash, ⌘I properties, ⇧⌘. hidden files |
+
+What differs from a Mac, and why: [the comparison](docs/research/macos-comparison.md).
 
 **Keyboards.** Any keyboard works as soon as it connects. Command is the ⌘ or Windows key, the same as when you plug a PC keyboard into a Mac. For a PC keyboard you can switch it to Alt, so Command sits next to the space bar, or leave a keyboard alone completely. The choice is remembered per model.
 
@@ -48,24 +57,32 @@ Turn it on or off from the system menu (the **macOS Keys** tile), or open **macO
 ## Known limits
 
 - Terminals *inside* an editor (VS Code, T3 Code) look like the editor from outside: there, use the editor's own copy shortcut, because ⌘C arrives as Ctrl+C.
-- ⌘H minimises, because GNOME can't hide an app.
-- Option doesn't type special characters (⌥G for ©) yet.
+- ⌘H minimises, because Linux desktops can't hide an app.
+- Shortcuts with the Fn/Globe key don't work, except Fn with arrows, delete and the F keys.
+- Mint 22 and Cinnamon on Wayland haven't been tried ([details](docs/research/linux-mint.md)).
 - GNOME Settings doesn't accept outside panels, so the settings are their own window.
 
 ## Tests
 
-```bash
-gjs -m tests/test_contexts.js
-KEYD_SRC=/path/to/keyd-2.5.0 python3 -B -m unittest discover tests
-bash tests/shell/run.sh /tmp/shots
-KERNEL=/path/to/vmlinuz bash tests/vm/run.sh
-```
+`tests/setup.sh` fetches what the tests need (compiler, QEMU, keyd's source, Mint's packages) into `~/.cache/macos-linux-fusion`, without installing anything.
 
-The second runs the layout on keyd's own engine. The third loads the extension in a hidden second desktop. The fourth runs the installer in a throwaway VM with fake Apple and PC keyboards.
+```bash
+bash tests/setup.sh
+C=~/.cache/macos-linux-fusion
+export KEYD_SRC=$C/keyd-2.5.0 CC=$C/tools/cc QEMU=$C/tools/qemu KERNEL=$(ls $C/tools/boot/vmlinuz-*)
+gjs -m tests/test_contexts.js
+python3 -B -m unittest discover tests                             # the layout, on keyd's own engine
+bash tests/shell/run.sh /tmp/shots                                # a hidden GNOME desktop
+MLF_PART=keys bash tests/shell/run.sh                             # the same, pressing the shortcuts
+EVDEV=$C/tools/usr/lib/python3/dist-packages bash tests/vm/run.sh # installer and service, in a VM copy of this machine
+BASE=$C/mint bash tests/vm/run.sh guest                           # the same on Linux Mint
+BASE=$C/mint bash tests/vm/run.sh cinnamon-desktop /tmp/shots     # a real Cinnamon session
+BASE=$C/mint bash tests/vm/run.sh cinnamon-apps /tmp/shots
+```
 
 ## About
 
-A personal project, not affiliated with Apple, Zorin or GNOME. It installs a root service and remaps your keyboard, so read [docs/architecture.md](docs/architecture.md) first if you're unsure.
+A personal project, not affiliated with Apple, Zorin, GNOME or Linux Mint. [MIT licence](LICENSE). It installs a root service and remaps your keyboard, so read [docs/architecture.md](docs/architecture.md) first if you're unsure.
 
 ## Working on this project
 

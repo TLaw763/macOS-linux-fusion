@@ -23,6 +23,7 @@ export default class MacKeyboardExtension extends Extension {
         this._cancellable = new Gio.Cancellable();
         this._context = null;
         this._overrides = {};
+        this._rules = this._readJSON(this.dir.get_child('apps.json'));
 
         this._indicator = new SystemIndicator();
         this._toggle = new ModeToggle(() => this.openPreferences());
@@ -103,7 +104,7 @@ export default class MacKeyboardExtension extends Extension {
     }
 
     _syncContext() {
-        const context = contextFor(global.display.focus_window?.get_wm_class(), this._overrides);
+        const context = contextFor(global.display.focus_window?.get_wm_class(), this._rules, this._overrides);
         if (!this._proxy || context === this._context)
             return;
         this._context = context;
@@ -115,11 +116,15 @@ export default class MacKeyboardExtension extends Extension {
         });
     }
 
+    _readJSON(file) {
+        const [, bytes] = file.load_contents(null);
+        return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
     _loadOverrides() {
         this._overrides = {};
         try {
-            const [, bytes] = this._overridesFile.load_contents(null);
-            const entries = Object.entries(JSON.parse(new TextDecoder().decode(bytes)));
+            const entries = Object.entries(this._readJSON(this._overridesFile));
             this._overrides = Object.fromEntries(entries.map(([cls, ctx]) => [cls.toLowerCase(), ctx]));
         } catch (e) {
             if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND))
