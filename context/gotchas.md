@@ -21,6 +21,9 @@ Format: **symptom** → cause → fix or how to avoid. Add the date and versions
 - **"Unable to find default local file monitor type" in tests** (2026-12-23) → 128 file watchers per user, shared with the real desktop; each full Zorin session takes dozens → run at most three hidden desktops, with `GNOME_SHELL_SESSION_MODE=user`.
 - **A style set on a shell actor is ignored** (2026-12-23, GNOME 46) → St stops at an inline style that starts with `;`.
 - **`record is undefined` or `too much recursion` in the shell log** (2026-12-23) → GNOME's workspace animation and Zorin's tiling extension do this by themselves; reproduced without our extensions.
+- **Super+Shift+3 does nothing, or opens an app** (2026-12-23, Cinnamon 6.8, Zorin taskbar) → panels bind Super+number, Super+Shift+number, and on Cinnamon Super+` too → send chords no panel uses, and check them in the real desktop, because the schemas don't list applet shortcuts.
+- **Apps started by a shortcut crash in the Cinnamon VM test, "Loader process exited early"** (2026-12-23) → pam_systemd gives the session CAP_WAKE_ALARM, and the icon loader's sandbox (bwrap) refuses any capability → the test drops it with `setpriv`.
+- **A second Command shortcut deletes more than expected** (2026-12-23) → with Shift held, an unlisted key falls through to the Command layer, so `cmd.backspace = delete` also makes Shift+Delete → list the Shift version whenever a binding deletes something.
 
 <!-- Example:
 - **Tests pass locally but fail in CI with a timezone mismatch** (2026-11-20, Node 24) → the local machine runs SAST, CI runs UTC → set `TZ=UTC` in the test script so both agree.

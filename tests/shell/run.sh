@@ -3,6 +3,7 @@
 # and D-Bus, focuses a few windows and takes screenshots. The running desktop is untouched.
 #
 #   bash tests/shell/run.sh [folder for screenshots]
+#   MLF_PART=keys bash tests/shell/run.sh       presses the shortcuts the keyboard mode sends
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT="$(mkdir -p "${1:-/tmp}" && cd "${1:-/tmp}" && pwd)"
@@ -32,9 +33,19 @@ mkdir -p "$D"
 cp "$ROOT/tests/shell/driver.js" "$D/extension.js"
 echo '{"uuid":"driver@test","name":"driver","description":"test driver","shell-version":["46"]}' > "$D/metadata.json"
 gsettings set org.gnome.shell enabled-extensions "['macos-linux-fusion@tlaw763', 'driver@test']"
+# GNOME groups windows into apps by their desktop files.
+mkdir -p "$HOME/bin" "$XDG_DATA_HOME/applications"
+for app in test.one test.two; do
+  printf '[Desktop Entry]\nType=Application\nName=%s\nExec=true\n' "$app" > "$XDG_DATA_HOME/applications/$app.desktop"
+done
+printf '#!/bin/sh\ntouch ~/monitor\n' > "$HOME/bin/gnome-system-monitor"
+chmod +x "$HOME/bin/gnome-system-monitor"
+export PATH="$HOME/bin:$PATH" MLF_TYPED="$HOME/typed"
 export MLF_OUT="$OUT" MLF_KEYD_LOG="$W/svc/keyd.log" MLF_STATE="$W/svc/state.json"
-timeout -k 3 35 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x900 > "$W/shell.log" 2>&1 &
+timeout -k 3 60 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x900 > "$W/shell.log" 2>&1 &
 shell=$!
+# Runs the custom shortcuts, as in a real session.
+(sleep 3; exec /usr/libexec/gsd-media-keys > "$W/media-keys.log" 2>&1) &
 while kill -0 $shell 2>/dev/null; do
   if grep -q "Could not load extension" "$W/shell.log"; then kill $shell; fi     # no point waiting
   sleep 0.3

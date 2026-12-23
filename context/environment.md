@@ -14,13 +14,13 @@ The assistant fills this in during the bootstrap session with read-only version 
 | keyd | 2.5.0 from `ppa:keyd-team/ppa`; the binary is `keyd.rvaiya` | 2026-12-23 |
 | Internal keyboard | `05ac:0274`, shared with the trackpad; `hid_apple` fnmode 3, no swaps | 2026-12-23 |
 | Languages | Python 3.12.3, GJS 1.80.2 | 2026-12-23 |
-| Not installed | C compiler, QEMU, shellcheck. The tests can use unpacked copies (`CC`, `QEMU`, `EVDEV`) | 2026-12-23 |
+| Not installed | C compiler, QEMU, shellcheck. `tests/setup.sh` unpacks copies into `~/.cache/macos-linux-fusion` (about 2 GB) | 2026-12-23 |
 
 Known keyboards: Magic Keyboard `004c:0267`, X85 `0c45:fefe` and `0c45:8006`, 2.4G dongle `05ac:024f`, UGREEN `2b89:6209`.
 
 ## Test images
 
-`tests/vm/run.sh` can run another release with `BASE` (Ubuntu 26.04 was used to stand in for Linux Mint 27).
+`tests/vm/run.sh` can run another release with `BASE` (`tests/setup.sh mint` prepares Linux Mint 27).
 
 ## Commands
 

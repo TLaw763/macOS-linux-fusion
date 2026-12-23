@@ -1,0 +1,7 @@
+{
+  "uuid": "macos-linux-fusion@tlaw763",
+  "name": "macOS Keyboard",
+  "description": "Command key shortcuts that follow the focused app, with a switch in the panel.",
+  "icon": "input-keyboard",
+  "max-instances": 1
+}

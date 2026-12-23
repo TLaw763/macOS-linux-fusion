@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -36,12 +37,90 @@ async function shot(name, windowOnly = false) {
     stream.close(null);
 }
 
-// A bare window with the app id of the program it stands in for.
+// What the keyboard mode sends, as Linux key codes: held keys first, then the key.
+const KEY = {ctrl: 29, shift: 42, alt: 56, altgr: 100, meta: 125, tab: 15, grave: 41, print: 99, f3: 61, f11: 87,
+    esc: 1, a: 30, d: 32, e: 18, g: 34, h: 35};
+const keyboard = Clutter.get_default_backend().get_default_seat()
+    .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+async function press(...names) {
+    const send = async (name, state) => {
+        keyboard.notify_key(GLib.get_monotonic_time(), KEY[name], state);
+        await sleep(20);
+    };
+    for (const name of names)
+        await send(name, Clutter.KeyState.PRESSED);
+    for (const name of names.reverse())
+        await send(name, Clutter.KeyState.RELEASED);
+}
+
+async function shortcuts() {
+    const focused = () => global.display.focus_window;
+    const wins = [];
+    for (const app of ['test.one', 'test.two', 'test.two']) {
+        const before = focused();
+        wins.push(openWindow(app));
+        await until(() => focused() && focused() !== before && focused().get_wm_class() === app);
+    }
+    const second = focused();
+    await press('alt', 'grave');
+    check('⌘` switches between windows of one app', await until(() => focused() !== second && focused()?.get_wm_class() === 'test.two'),
+        focused()?.get_wm_class());
+    await press('meta', 'tab');
+    check('⌘Tab switches app', await until(() => focused()?.get_wm_class() === 'test.one'), focused()?.get_wm_class());
+
+    await press('altgr', 'g');
+    await press('altgr', 'e');
+    await press('e');
+    const typed = () => {
+        try {
+            return read('MLF_TYPED');
+        } catch {
+            return '';
+        }
+    };
+    check('⌥G and ⌥E E type © é', await until(() => typed() === '©é'), typed());
+
+    await press('meta', 'f11');
+    check('⌃⌘F is full screen', await until(() => focused().is_fullscreen()));
+    await press('meta', 'f11');
+    check('and back', await until(() => !focused().is_fullscreen()));
+    for (const [name, keys, open, close] of [
+        ['⌘Space opens the overview', ['meta'], () => Main.overview.visible, ['meta']],
+        ['⌃↑ and F3 do too', ['meta', 'f3'], () => Main.overview.visible, ['meta', 'f3']],
+        ['F4 opens the app grid', ['meta', 'a'], () => Main.overview.dash.showAppsButton.checked, ['meta']],
+        ['⇧⌘4 opens the screenshot tool', ['meta', 'shift', 'print'], () => Main.screenshotUI.visible, ['esc']],
+    ]) {
+        await press(...keys);
+        check(name, await until(open));
+        await sleep(400);
+        await press(...close);
+        check('and it closes', await until(() => !Main.overview.visible && !Main.screenshotUI.visible));
+        await sleep(300);
+    }
+    const saved = () => GLib.spawn_command_line_sync(`find ${GLib.get_home_dir()} -name "*creenshot*.png"`)[1].length > 0;
+    await press('meta', 'print');
+    check('⇧⌘3 saves a screenshot', await until(saved));
+    await press('ctrl', 'shift', 'esc');
+    check('⌥⌘Esc opens the system monitor',
+        await until(() => GLib.file_test(`${GLib.get_home_dir()}/monitor`, GLib.FileTest.EXISTS)));
+    const last = focused();
+    await press('meta', 'h');
+    check('⌘H minimises', await until(() => last.minimized));
+    await press('meta', 'd');
+    check('⌘F3 shows the desktop', await until(() => !focused()), focused()?.get_wm_class());
+    wins.forEach(win => win.force_exit());
+}
+
+// A bare window with the app id of the program it stands in for, and a text field.
 function openWindow(appId) {
     const code = `import gi; gi.require_version("Gtk","4.0")
-from gi.repository import Gtk
-a=Gtk.Application(application_id="${appId}")
-a.connect("activate",lambda a:Gtk.ApplicationWindow(application=a,title="${appId}",default_width=400,default_height=300).present()); a.run()`;
+from gi.repository import Gio, Gtk
+a=Gtk.Application(application_id="${appId}", flags=Gio.ApplicationFlags.NON_UNIQUE)
+def show(a):
+    t=Gtk.TextView(); b=t.get_buffer()
+    b.connect("changed",lambda *_:open("${GLib.getenv('MLF_TYPED')}","w").write(b.get_property("text")))
+    Gtk.ApplicationWindow(application=a,title="${appId}",default_width=400,default_height=300,child=t).present()
+a.connect("activate",show); a.run()`;
     return Gio.Subprocess.new(['python3', '-c', code], Gio.SubprocessFlags.NONE);
 }
 
@@ -53,6 +132,12 @@ async function run() {
     check('extension loads', mine?.state === 1, `${mine?.state} ${mine?.error}`);
     const toggle = mine.stateObj._toggle;
     check('switch shows the mode is on', await until(() => toggle.checked));
+
+    if (GLib.getenv('MLF_PART') === 'keys') {
+        await shortcuts();
+        console.log(failed ? `MLF FAILED ${failed}` : 'MLF PASSED');
+        return;
+    }
 
     const lastBind = () => read('MLF_KEYD_LOG').trim().split('\n').at(-1);
     for (const [app, want] of [['org.gnome.Terminal', 'meta = layer(tcmd)'], ['org.gnome.Nautilus', 'cmd.up = A-up'],
