@@ -306,6 +306,28 @@ const scenarios = {
         await shot('after');
     },
 
+    // With a second screen, whose windows show on every workspace.
+    async monitors() {
+        const second = () => 1 - Main.layoutManager.primaryIndex;
+        const [, b, c] = await openAll('test.Alpha', 'test.Beta', 'test.Gamma');
+        c.move_to_monitor(second());
+        await focus(c);
+        await clickMaximize(c);
+        await until(() => c.get_maximized() === Meta.MaximizeFlags.BOTH);
+        await settled();
+        const there = rect(c);
+        check('second screen: a plain maximise', c.get_monitor() === second() && active() === 0 && manager.n_workspaces === 2 && barShown(), state(c));
+        await focus(b);
+        await clickMaximize(b);
+        const m = Main.layoutManager.primaryMonitor;
+        const fills = () => rect(b) === `${m.x},${m.y} ${m.width}x${m.height}`;
+        check('first screen: own workspace, whole screen', await until(() => at(b) === 1 && fills() && !panelBox.visible), state(b));
+        await settled();
+        check('the window on the second screen stays put', rect(c) === there && c.get_monitor() === second() && c.showing_on_its_workspace(), rect(c));
+        await clickMaximize(b);
+        check('restore: back on the desktop', await until(() => at(b) === 0 && active() === 0 && barShown()), state(b));
+    },
+
     // With Zorin's taskbar, which moves the bar to the bottom.
     async taskbar() {
         const [, b] = await openAll('test.Alpha', 'test.Beta');

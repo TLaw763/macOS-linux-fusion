@@ -56,4 +56,5 @@
 - D-008: "Can you make a public repo for this". D-001 to D-004 are still proposals.
 
 ## Archive
+- [2026-12-23: full-screen desktops and the setup wizard](../docs/session-notes/2026-12-23-fullscreen-and-wizard.md)
 - _none yet_

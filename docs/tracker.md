@@ -23,6 +23,10 @@ Every work item lives here. The handoff points to items by ID and doesn't repeat
 | T-011 | Linux Mint (Cinnamon) support | feat | P2 | todo | Both | [research](research/linux-mint.md) | System half proven on Mint 27's base; the desktop half needs writing |
 | T-003 | Point the older setup project at this one | docs | P1 | blocked | AI | | After T-001. Its keyboard installers would put the old config back |
 | T-004 | Install on the desktop machine | test | P2 | todo | Owner | | It may run Xorg; the extension is only tested on Wayland |
+| T-020 | Full-screen desktops | feat | P1 | review | Both | [research](research/fullscreen.md) | Left for the owner, after installing: Brave, Files, T3 Code and an older (X11) app; how hard the push at the top should be; a video; lock and unlock; three-finger swipes |
+| T-021 | Setup wizard | feat | P1 | review | Both | | Left for the owner: the real password dialog |
+| T-022 | ⌃⌘F should do what the maximise button does | feat | P2 | blocked | AI | | It sends F11 today, so browsers lose their tabs. After the keyboard work and T-020 are merged |
+| T-023 | Full-screen desktops on Linux Mint (Cinnamon) | feat | P3 | todo | AI | | The wizard shows it as unavailable there |
 
 ## Inbox / ideas
 

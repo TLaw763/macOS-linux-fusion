@@ -12,7 +12,7 @@ if [[ -z "${MLF_INNER:-}" ]]; then
   OUT="$(mkdir -p "${1:-/tmp}" && cd "${1:-/tmp}" && pwd)"
   shift || true
   scenarios=("$@")
-  [[ $# -gt 0 ]] || scenarios=(button f11 bar windows drag taskbar)
+  [[ $# -gt 0 ]] || scenarios=(button f11 bar windows drag taskbar monitors)
   W="$(mktemp -d)"
   trap 'for d in "$W"/*/run/doc; do fusermount3 -uz "$d" 2>/dev/null || true; done; sleep 0.5; rm -rf "${W:?}" 2>/dev/null || { sleep 1; rm -rf "${W:?}"; }' EXIT
   pids=()
@@ -57,7 +57,9 @@ gsettings set org.gnome.shell welcome-dialog-last-shown-version 999
 gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:minimize,maximize,close'
 gsettings set org.gnome.mutter dynamic-workspaces true
 gsettings set org.gnome.shell enabled-extensions "[${with:+'$with', }'$UUID', 'driver@test']"
-timeout -k 3 60 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x900 > "$W/shell.log" 2>&1 || true
+screens=(--virtual-monitor 1280x900)
+[[ "$MLF_SCENARIO" != monitors ]] || screens+=(--virtual-monitor 1280x900)
+timeout -k 3 60 gnome-shell --headless --wayland --no-x11 "${screens[@]}" > "$W/shell.log" 2>&1 || true
 sed -n 's/.*MLF \(ok\|FAIL\)/\1/p' "$W/shell.log"
 # An error with our own files in its trace is a failure, even if every check passed. GNOME's workspace
 # animation and Zorin's tiling log errors of their own here, with or without this extension.
