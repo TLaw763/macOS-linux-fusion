@@ -10,12 +10,12 @@
 
 ## First thing next session
 
-1. PR #1 · Merge if the owner says so.
+1. PR #2 · Merge if the owner says so.
 2. T-001 · Ask how the list in the tracker went with the new version, and fix what came up.
 3. Record D-001 to D-004 and D-012 as accepted or changed.
 4. T-002 · CI for the unit tests.
 
-Another session works on full-screen spaces and a setup wizard (`feat/T-020-fullscreen-spaces`, own worktree). `install.sh` and `scripts/user_setup.py` changed here, so that branch needs this one merged in first.
+PR #1 (full-screen desktops and the setup wizard) is from another session. Whichever merges second conflicts in `context/gotchas.md` and `docs/decision-register.md`: keep both sides. T-022 there is about ⌃⌘F, which now sends Super+F11 instead of F11.
 
 ## Sessions
 
@@ -42,7 +42,7 @@ Another session works on full-screen spaces and a setup wizard (`feat/T-020-full
 
 ### 2026-12-23: Linux Mint, licence, macOS comparison (MacBook)
 
-**Shipped** (PR #1, open)
+**Shipped** (PR #2, open)
 - Cinnamon applet, a page in Mint's System Settings, Nemo add-on, one setup script for both desktops.
 - The gaps found against Apple's own list ([comparison](../docs/research/macos-comparison.md)), including ⇧⌘⌫ in Files, which could delete for good.
 - MIT licence. `tests/setup.sh`, a Mint VM image, and tests that press the shortcuts in real GNOME and Cinnamon sessions.

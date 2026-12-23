@@ -35,8 +35,8 @@ Every work item lives here. The handoff points to items by ID and doesn't repeat
 
 | ID | Item | Done (date) | PR / SHA |
 |---|---|---|---|
-| T-010 | MIT licence | 2026-12-23 | PR #1 |
-| T-011 | Linux Mint (Cinnamon) support | 2026-12-23 | PR #1 |
-| T-005 | Special characters on Option | 2026-12-23 | PR #1 |
-| T-013 | Comparison with macOS, and what it turned up | 2026-12-23 | PR #1, [page](research/macos-comparison.md) |
+| T-010 | MIT licence | 2026-12-23 | PR #2 |
+| T-011 | Linux Mint (Cinnamon) support | 2026-12-23 | PR #2 |
+| T-005 | Special characters on Option | 2026-12-23 | PR #2 |
+| T-013 | Comparison with macOS, and what it turned up | 2026-12-23 | PR #2, [page](research/macos-comparison.md) |
 | T-009 | Research, keyboard mode, settings, installer and tests | 2026-12-23 | first commit |

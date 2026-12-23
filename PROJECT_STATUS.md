@@ -14,7 +14,7 @@
 | **Repo** | [TLaw763/macOS-linux-fusion](https://github.com/TLaw763/macOS-linux-fusion) (public) |
 
 ## In flight
-- PR #1 · Linux Mint, MIT licence, macOS comparison
+- PR #2 · Linux Mint, MIT licence, macOS comparison
 - T-001 · Try it on the MacBook
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
@@ -23,7 +23,7 @@
 3. T-012 · Try it on a real Mint machine
 
 ## Waiting on the owner
-- Merge PR #1
+- Merge PR #2
 - `bash install.sh` on the MacBook, log out and in, then the T-001 list
 - Confirm D-001 to D-004 and D-012 after trying it
 
