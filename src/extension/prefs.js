@@ -21,7 +21,9 @@ const SHORTCUTS = [
     ['Start or end of line', '⌘←  ⌘→'],
     ['Previous or next word', '⌥←  ⌥→'],
     ['Previous or next workspace', '⌃←  ⌃→'],
+    ['Special characters: © ü é', '⌥G  ⌥U U  ⌥E E'],
     ['Screenshot, or part of the screen', '⇧⌘3  ⇧⌘4'],
+    ['Force quit', '⌥⌘Esc'],
     ['Lock the screen', '⌃⌘Q'],
 ];
 

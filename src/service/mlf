@@ -4,6 +4,7 @@
   mlf status                    show the mode and every keyboard
   mlf on | off                  turn the macOS keyboard mode on or off
   mlf layout ID mac|pc|off      how one keyboard is laid out (ids: mlf status)
+  mlf settings                  open the settings page
   mlf doctor                    look for things that would break the mode
 """
 import os
@@ -18,6 +19,8 @@ from gi.repository import Gio, GLib  # noqa: E402
 
 NAME = "org.macoslinuxfusion.Keyboard1"
 PATH = "/org/macoslinuxfusion/Keyboard1"
+UUID = "macos-linux-fusion@tlaw763"
+DESKTOP = os.environ.get("XDG_CURRENT_DESKTOP", "")
 LAYOUT_TEXT = {"mac": "Command / Windows key is Command", "pc": "Alt is Command", "off": "left alone"}
 
 
@@ -60,8 +63,13 @@ def doctor():
         if p.exists():
             got = p.read_text().strip()
             check(got == want, f"hid_apple {param} is {want}", f"hid_apple {param} is {got}; the kernel also swaps keys")
-    if os.geteuid() != 0 and "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", ""):
-        ext = output("gnome-extensions", "info", "macos-linux-fusion@tlaw763")
+    if os.geteuid() != 0 and "Cinnamon" in DESKTOP:
+        applets = output("gsettings", "get", "org.cinnamon", "enabled-applets")
+        check(f":{UUID}" in applets, "the panel applet is on",
+              "the macOS Keyboard applet is not in the panel: terminals and Files get the general shortcuts only. "
+              "Add it under System Settings, Applets")
+    elif os.geteuid() != 0 and "GNOME" in DESKTOP:
+        ext = output("gnome-extensions", "info", UUID)
         check("State: ACTIVE" in ext or "State: ENABLED" in ext, "the GNOME extension is active",
               "the GNOME extension is not active (log out and back in after installing): "
               "terminals and Files get the general shortcuts only")
@@ -69,6 +77,11 @@ def doctor():
         check("'keyd'" not in enabled, "keyd's own GNOME extension is off",
               "keyd's own GNOME extension is on and will undo app-specific shortcuts")
     return 1 if problems else 0
+
+
+def settings():
+    cmd = ["cinnamon-settings", "macos_keyboard"] if "Cinnamon" in DESKTOP else ["gnome-extensions", "prefs", UUID]
+    return subprocess.run(cmd).returncode
 
 
 def main(argv):
@@ -81,6 +94,8 @@ def main(argv):
         case ["layout", kid, layout]:
             call("SetLayout", "(ss)", kid, layout)
             status()
+        case ["settings"]:
+            return settings()
         case ["doctor"]:
             return doctor()
         case _:

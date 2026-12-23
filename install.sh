@@ -12,6 +12,7 @@ LIB=/usr/local/lib/macos-linux-fusion
 BACKUP=/var/lib/macos-linux-fusion/backup
 OLD_DROP_IN=/etc/systemd/system/keyd.service.d/10-local-keybindings.conf
 QUIRKS=/etc/libinput/local-overrides.quirks
+CINNAMON_PAGES=/usr/share/cinnamon/cinnamon-settings/modules
 
 # Installed path of each system file, so installing and removing can't drift apart.
 declare -A FILES=(
@@ -24,9 +25,10 @@ declare -A FILES=(
   [data/org.macoslinuxfusion.Keyboard1.service]=/usr/local/share/dbus-1/system-services/org.macoslinuxfusion.Keyboard1.service
   [data/org.macoslinuxfusion.keyboard.policy]=/usr/share/polkit-1/actions/org.macoslinuxfusion.keyboard.policy
   [data/macos-linux-fusion-settings.desktop]=/usr/local/share/applications/macos-linux-fusion-settings.desktop
+  [cinnamon/cs_macos_keyboard.py]=$CINNAMON_PAGES/cs_macos_keyboard.py
 )
 
-ensure_keyd() {
+ensure_packages() {
   if ! command -v keyd.rvaiya >/dev/null && ! command -v keyd >/dev/null; then
     echo "==> Installing keyd"
     apt-get update
@@ -38,16 +40,26 @@ ensure_keyd() {
     apt-get install -y keyd
   fi
   if ! python3 -c 'import gi' 2>/dev/null; then apt-get install -y python3-gi; fi
+  if command -v cinnamon >/dev/null; then
+    # Return renaming in Nemo, and a window for Option+Command+Esc. Everything else works without.
+    if ! dpkg -s nemo-python >/dev/null 2>&1; then
+      apt-get install -y nemo-python || echo "Note: without nemo-python, Return opens files instead of renaming them."
+    fi
+    if ! command -v gnome-system-monitor >/dev/null; then
+      apt-get install -y gnome-system-monitor || echo "Note: without gnome-system-monitor, Option+Command+Esc does nothing."
+    fi
+  fi
 }
 
 root_install() {
-  ensure_keyd
+  ensure_packages
   local src mode since
   trap 'trap - ERR; echo "Installation failed. Restoring the previous setup." >&2; root_uninstall; exit 1' ERR
   echo "==> System files"
   for src in "${!FILES[@]}"; do
     mode=0644
     case "$src" in service/mlf | service/mlf_keyboardd.py) mode=0755 ;; esac
+    [[ "$src" != cinnamon/* || -d "$CINNAMON_PAGES" ]] || continue
     install -D -m "$mode" "$REPO/src/$src" "${FILES[$src]}"
   done
 
@@ -115,9 +127,9 @@ case "${1:-}" in
       exit 1
     fi
     if [[ -z "${1:-}" ]]; then
-      # Checked before anything changes: without this half, ⌘Tab and terminals would be wrong.
-      if ! command -v gnome-shell >/dev/null; then
-        echo "This needs the GNOME desktop (Zorin OS, Ubuntu). Cinnamon, as on Linux Mint, isn't supported yet." >&2
+      # Checked before anything changes: without the desktop half, ⌘Tab and terminals would be wrong.
+      if ! command -v gnome-shell >/dev/null && ! command -v cinnamon >/dev/null; then
+        echo "This needs GNOME (Zorin OS, Ubuntu) or Cinnamon (Linux Mint)." >&2
         exit 1
       fi
       sudo bash "$REPO/install.sh" --root-install
