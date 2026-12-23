@@ -1,0 +1,29 @@
+[Unit]
+Description=macOS keyboard mode (macOS-linux-fusion)
+After=keyd.service
+Wants=keyd.service
+
+[Service]
+Type=dbus
+BusName=org.macoslinuxfusion.Keyboard1
+ExecStart=/usr/local/lib/macos-linux-fusion/mlf_keyboardd.py
+Restart=on-failure
+RestartSec=2s
+
+# It writes two config folders and talks to keyd; nothing else.
+ConfigurationDirectory=macos-linux-fusion
+ReadWritePaths=/etc/keyd
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

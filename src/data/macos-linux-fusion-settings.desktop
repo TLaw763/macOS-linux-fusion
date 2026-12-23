@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=macOS Keyboard
+Comment=Command key shortcuts and the layout of each keyboard
+Exec=gnome-extensions prefs macos-linux-fusion@tlaw763
+Icon=preferences-desktop-keyboard
+Categories=Settings;HardwareSettings;
+Keywords=keyboard;command;cmd;mac;macos;shortcuts;magic keyboard;option;control;
+NoDisplay=false

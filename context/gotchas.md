@@ -1,0 +1,22 @@
+# Gotchas
+
+Traps hit once, written down so they aren't hit twice: build quirks, API surprises, tool behaviour, things that look right but aren't. The assistant adds an entry whenever something cost more than about 15 minutes, or would have caused a wrong "it works" claim.
+
+Format: **symptom** → cause → fix or how to avoid. Add the date and versions where relevant.
+
+---
+
+- _none yet_
+
+- **C code using keyd's source crashes for no reason** (2026-12-23, keyd 2.5.0) → `-I keyd/src` makes `<string.h>` find keyd's own `string.h`, so libc functions lose their prototypes → use `-iquote`.
+- **Old shortcuts come back at every login or keyd start** (2026-12-23) → the owner's older keyboard setup installs `gnome-keybindings-restore.desktop` (runs `restore --force`) and a keyd drop-in that copies the old config back → our installer sets both aside; don't run its keyboard installers again.
+- **App-specific shortcuts vanish after a focus change** (2026-12-23) → keyd's own GNOME extension runs `bind reset` each time → keep the `keyd` extension disabled. `mlf doctor` checks this.
+- **A GNOME extension won't load, "missing description"** (2026-12-23, GNOME 46) → an empty string in `metadata.json` counts as missing.
+- **Files vanish from `/tmp` in the test VM** (2026-12-23) → systemd empties `/tmp` at boot → copy what the guest needs elsewhere first.
+
+- **The VM test fails with "previous setup is not back"** (2026-12-23) → the VM mirrors this machine, and the mode was already installed on it → `guest.py` now removes an existing install from the copy first.
+- **The keyd PPA has nothing for Ubuntu 26.04** (2026-12-23) → Ubuntu carries keyd 2.5.0 itself from 26.04 → `install.sh` uses the archive first, the PPA only if needed.
+
+<!-- Example:
+- **Tests pass locally but fail in CI with a timezone mismatch** (2026-11-20, Node 24) → the local machine runs SAST, CI runs UTC → set `TZ=UTC` in the test script so both agree.
+-->

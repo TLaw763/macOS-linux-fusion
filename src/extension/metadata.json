@@ -1,0 +1,8 @@
+{
+  "uuid": "macos-linux-fusion@tlaw763",
+  "name": "macOS Keyboard",
+  "description": "Command key shortcuts that follow the focused app, with a switch in the system menu.",
+  "shell-version": ["46"],
+  "session-modes": ["user"],
+  "url": "https://github.com/TLaw763/macOS-linux-fusion"
+}

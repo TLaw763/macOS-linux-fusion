@@ -1,0 +1,40 @@
+# Tracker
+
+Every work item lives here. The handoff points to items by ID and doesn't repeat them.
+
+## How to use
+
+- **ID:** `T-NNN`, never reused.
+- **Type:** `feat` · `fix` · `spike` (research or prototype) · `docs` · `build` · `test` · `chore` · `decision` (an item whose output is a register entry).
+- **Priority:** `P0` (blocks everything) · `P1` (this phase) · `P2` (next) · `P3` (someday).
+- **Status:** `todo` · `in progress` · `blocked` (say on what) · `review` (PR open) · `owner-test` (waiting for the owner to check it) · `done`.
+- **Who:** `AI` (the assistant can do it alone) · `Owner` (needs the owner: a decision, a manual check, accounts, money) · `Both`.
+- **Link:** PR, D-number, or phase doc.
+- When an item is done, move it to **Done** with the date and the merged PR or SHA.
+- New ideas go in **Inbox / ideas** until they're triaged into a priority. Triaging is quick; ask the owner during `/whats-next` if it's unclear.
+
+## Active
+
+| ID | Item | Type | Pri | Status | Who | Link | Notes |
+|---|---|---|---|---|---|---|---|
+| T-001 | Try it on the MacBook | test | P0 | owner-test | Owner | [README](../README.md) | Installed 2026-12-23 23:05. Left: log out and in, `mlf doctor`, then: ⌘C/⌘V in Brave and Terminal, ⌃C in Terminal, ⌘Tab held, ⌘Space, ⌘click in Files, ⌥← in a text field, ⌃← workspaces, Magic Keyboard over Bluetooth, lock screen, suspend and resume |
+| T-002 | CI job for the unit tests | build | P1 | todo | AI | | |
+| T-010 | Licence | decision | P1 | todo | Owner | D-010 | Without one, others may look at the code but not use it |
+| T-011 | Linux Mint (Cinnamon) support | feat | P2 | todo | Both | [research](research/linux-mint.md) | System half proven on Mint 27's base; the desktop half needs writing |
+| T-003 | Point the older setup project at this one | docs | P1 | blocked | AI | | After T-001. Its keyboard installers would put the old config back |
+| T-004 | Install on the desktop machine | test | P2 | todo | Owner | | It may run Xorg; the extension is only tested on Wayland |
+
+## Inbox / ideas
+
+| ID | Idea | Raised (date, by) | Notes |
+|---|---|---|---|
+| T-005 | Special characters on Option (⌥G for ©) | 2026-12-23, AI | XKB has a `us(mac)` variant; needs Option to arrive as AltGr |
+| T-006 | Globe/Fn key (emoji, input source) | 2026-12-23, AI | keyd drops codes above 255; needs keyd or driver work |
+| T-007 | Choose an app's type in the settings window | 2026-12-23, AI | Today: `apps.json` |
+| T-008 | More macOS features: global menu bar, Quick Look, trackpad gestures, hot corners | 2026-12-23, owner: "later we can try port over more mac os features" | Owner picks |
+
+## Done
+
+| ID | Item | Done (date) | PR / SHA |
+|---|---|---|---|
+| T-009 | Research, keyboard mode, settings, installer and tests | 2026-12-23 | first commit |

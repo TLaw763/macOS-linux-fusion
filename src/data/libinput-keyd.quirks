@@ -1,0 +1,7 @@
+# Installed as /etc/libinput/local-overrides.quirks.
+# Typing reaches libinput through keyd's virtual keyboard. Marking that as the built-in
+# keyboard lets "disable touchpad while typing" work again.
+[keyd virtual keyboard]
+MatchUdevType=keyboard
+MatchName=keyd virtual keyboard
+AttrKeyboardIntegration=internal

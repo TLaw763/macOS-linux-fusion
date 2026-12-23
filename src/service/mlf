@@ -1,0 +1,97 @@
+#!/usr/bin/python3 -I
+"""mlf: control and check the macOS keyboard mode from a terminal.
+
+  mlf status                    show the mode and every keyboard
+  mlf on | off                  turn the macOS keyboard mode on or off
+  mlf layout ID mac|pc|off      how one keyboard is laid out (ids: mlf status)
+  mlf doctor                    look for things that would break the mode
+"""
+import os
+import pathlib
+import subprocess
+import sys
+
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib  # noqa: E402
+
+NAME = "org.macoslinuxfusion.Keyboard1"
+PATH = "/org/macoslinuxfusion/Keyboard1"
+LAYOUT_TEXT = {"mac": "Command / Windows key is Command", "pc": "Alt is Command", "off": "left alone"}
+
+
+def call(method, signature=None, *args):
+    bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+    params = GLib.Variant(signature, args) if signature else None
+    return bus.call_sync(NAME, PATH, NAME, method, params, None, Gio.DBusCallFlags.NONE, 60000, None).unpack()
+
+
+def status():
+    enabled, ctrl_text, boards = call("GetState")
+    print(f"macOS keyboard mode: {'on' if enabled else 'off'}")
+    print(f"Control text keys (Ctrl+A, Ctrl+E, ...): {'on' if ctrl_text else 'off'}")
+    for kid, name, layout, connected in boards:
+        print(f"  {kid}  {name}: {LAYOUT_TEXT[layout]}{'' if connected else ' (not connected)'}")
+
+
+def doctor():
+    problems = []
+
+    def check(ok, good, bad):
+        print(f"{'ok  ' if ok else 'FAIL'} {good if ok else bad}")
+        if not ok:
+            problems.append(bad)
+
+    def output(*cmd):
+        return subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
+
+    check(output("systemctl", "is-active", "keyd") == "active", "keyd is running",
+          "keyd is not running: sudo systemctl restart keyd")
+    try:
+        call("GetState")
+        check(True, "the keyboard service answers", "")
+    except GLib.Error as e:
+        check(False, "", f"the keyboard service does not answer: {e.message}")
+    others = [str(p) for p in pathlib.Path("/etc/keyd").glob("*.conf") if not p.name.startswith("mlf-")]
+    check(not others, "no other keyd configs", f"other keyd configs compete with this one: {', '.join(others)}")
+    for param, want in (("swap_ctrl_cmd", "0"), ("swap_opt_cmd", "0"), ("swap_fn_leftctrl", "0")):
+        p = pathlib.Path("/sys/module/hid_apple/parameters") / param
+        if p.exists():
+            got = p.read_text().strip()
+            check(got == want, f"hid_apple {param} is {want}", f"hid_apple {param} is {got}; the kernel also swaps keys")
+    if os.geteuid() != 0 and "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", ""):
+        ext = output("gnome-extensions", "info", "macos-linux-fusion@tlaw763")
+        check("State: ACTIVE" in ext or "State: ENABLED" in ext, "the GNOME extension is active",
+              "the GNOME extension is not active (log out and back in after installing): "
+              "terminals and Files get the general shortcuts only")
+        enabled = output("gsettings", "get", "org.gnome.shell", "enabled-extensions")
+        check("'keyd'" not in enabled, "keyd's own GNOME extension is off",
+              "keyd's own GNOME extension is on and will undo app-specific shortcuts")
+    return 1 if problems else 0
+
+
+def main(argv):
+    match argv:
+        case ["status"] | []:
+            status()
+        case ["on"] | ["off"]:
+            call("SetEnabled", "(b)", argv[0] == "on")
+            status()
+        case ["layout", kid, layout]:
+            call("SetLayout", "(ss)", kid, layout)
+            status()
+        case ["doctor"]:
+            return doctor()
+        case _:
+            print(__doc__.strip())
+            return 2
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except GLib.Error as err:
+        Gio.DBusError.strip_remote_error(err)
+        sys.exit(f"mlf: {err.message}")
