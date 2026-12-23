@@ -87,6 +87,16 @@ class Wizard(unittest.TestCase):
         out = self.python("f.gnome_version = lambda: None; k, s = f.FEATURES\n"
                           "print(s.status(), s.unsupported(), sep='|')")
         self.assertEqual(out, "absent|Needs the GNOME desktop, as on Zorin OS")
+        self.python("f.FEATURES[1].remove(print)")
+
+    def test_uninstall_when_switched_off(self):
+        self.script("sudo", 'exec "$@"')
+        self.cli("add", "fullscreen")
+        self.run_("gsettings", "set", "org.gnome.shell", "enabled-extensions", "[]")
+        self.run_("gsettings", "set", "org.gnome.shell", "disabled-extensions", f"['{UUID}']")
+        self.run_("bash", str(self.repo / "setup.sh"), "--uninstall")
+        self.assertFalse(self.extension.exists())
+        self.assertEqual(self.run_("gsettings", "get", "org.gnome.shell", "disabled-extensions"), "@as []")
 
     def test_plan(self):
         out = self.python("""

@@ -57,4 +57,3 @@
 
 ## Archive
 - [2026-12-23: full-screen desktops and the setup wizard](../docs/session-notes/2026-12-23-fullscreen-and-wizard.md)
-- _none yet_

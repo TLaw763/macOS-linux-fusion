@@ -136,7 +136,8 @@ class GnomeExtension:
         log(f"Installed {self.target}")
 
     def remove(self, log, graphical=False):
-        self._set_enabled(False)
+        if shell_settings():
+            self._set_enabled(False)
         shutil.rmtree(self.target, ignore_errors=True)
         log(f"Removed {self.target}")
 

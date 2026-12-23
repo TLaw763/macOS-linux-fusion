@@ -42,11 +42,9 @@ DESKTOP
     exec /usr/bin/python3 "$APP/src/wizard/wizard.py"
     ;;
   --uninstall)
-    for feature in keyboard fullscreen; do
-      if ! /usr/bin/python3 -I "$REPO/src/wizard/features.py" list | grep -Eq "^$feature +absent"; then
-        /usr/bin/python3 -I "$REPO/src/wizard/features.py" remove "$feature"
-      fi
-    done
+    features() { /usr/bin/python3 -I "$REPO/src/wizard/features.py" "$@"; }
+    if ! features list | grep -Eq "^keyboard +absent"; then features remove keyboard; fi
+    features remove fullscreen      # also when it was only switched off, which counts as absent
     rm -rf "${APP:?}" "$ENTRY"
     rmdir "$(dirname "$APP")" 2>/dev/null || true
     echo "Removed. Log out and back in to finish."
