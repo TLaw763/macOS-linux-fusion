@@ -54,6 +54,28 @@ What differs from a Mac, and why: [the comparison](docs/research/macos-compariso
 {"my-terminal": "terminal"}
 ```
 
+## Pick features with the wizard
+
+![The wizard](docs/media/wizard.png)
+
+```bash
+bash setup.sh
+```
+
+Tick the macOS features you want, press Apply, and log out and back in. Open **macOS Features** from the app list to add or remove them later. `bash setup.sh --uninstall` removes all of them, and the app.
+
+## Full-screen desktops
+
+The maximise button creates a new desktop, moves the app there and fills the screen, like the green button on a Mac. Press it again to go back. Do it with several apps and each has its own desktop, in the order you opened them: ⌃← and ⌃→ move between them.
+
+- **Top bar:** push the pointer against the top of the screen. It stays while you use it.
+- **Keyboard:** ⌃⌘F does the same as the button.
+- **Your first desktop** stays where it is, even when it's empty. Newly opened apps go there. An app that was full screen when you closed it opens full screen again.
+- **Just maximise:** hold Option while you press the button, or drop the window on the top edge.
+- **Videos** get their own desktop while they play full screen. The F11 key still belongs to the app.
+
+It needs GNOME 46. On a second screen the button only maximises. [How it compares with macOS](docs/research/fullscreen.md).
+
 ## Known limits
 
 - Terminals *inside* an editor (VS Code, T3 Code) look like the editor from outside: there, use the editor's own copy shortcut, because ⌘C arrives as Ctrl+C.
@@ -79,6 +101,16 @@ BASE=$C/mint bash tests/vm/run.sh guest                           # the same on 
 BASE=$C/mint bash tests/vm/run.sh cinnamon-desktop /tmp/shots     # a real Cinnamon session
 BASE=$C/mint bash tests/vm/run.sh cinnamon-apps /tmp/shots
 ```
+
+For the full-screen desktops and the wizard:
+
+```bash
+python3 -B -m unittest tests/test_wizard.py
+bash tests/fullscreen/run.sh /tmp/shots
+bash tests/wizard/run.sh /tmp/shots
+```
+
+The last two run in hidden desktops of their own. Add scenario names after the folder to run only some, for example `bar taskbar`.
 
 ## About
 

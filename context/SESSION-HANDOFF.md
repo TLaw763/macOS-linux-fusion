@@ -10,8 +10,8 @@
 
 ## First thing next session
 
-1. PR #1 (full-screen desktops and the setup wizard) · The owner continues there. Merge `main` into `feat/T-020-fullscreen-spaces` first: `context/gotchas.md` and `docs/decision-register.md` conflict, and both sides stay. Then run its tests again, because the keyboard's `install.sh` and `scripts/user_setup.py` changed.
-2. T-022 (on that branch) · ⌃⌘F now sends Super+F11, bound to the window manager's full screen, instead of F11.
+1. PR #1 (T-020 to T-022: full-screen desktops, the wizard, ⌃⌘F) · `main` is merged into it and its tests pass. Ask how the checklist in the PR went on the MacBook, then merge when the owner says so.
+2. D-021, D-022 · Record as accepted or changed.
 3. T-001 · Ask how the list in the tracker went, and fix what came up. Then record D-001 to D-004 and D-012 as accepted or changed.
 4. T-002 · Unit tests in CI; today it only checks the context files.
 
@@ -76,4 +76,4 @@
 - D-008: "Can you make a public repo for this". D-001 to D-004 are still proposals.
 
 ## Archive
-- _none yet_
+- [2026-12-23: full-screen desktops and the setup wizard](../docs/session-notes/2026-12-23-fullscreen-and-wizard.md)

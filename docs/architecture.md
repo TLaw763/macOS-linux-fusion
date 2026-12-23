@@ -49,3 +49,21 @@ keyd grabs each keyboard below the desktop and re-emits translated keys. That is
 ## Security
 
 keyd's socket is as good as root, so users don't need the `keyd` group for this. The service accepts only on/off, a layout from a fixed list for a known keyboard id, and a context from a fixed list. polkit allows that for the person at the screen; others need an administrator. The service runs in a systemd sandbox with no capabilities.
+
+## Full-screen desktops
+
+A separate GNOME extension, `src/fullscreen/`, with no service and no root part. It shares nothing with the keyboard, so either works, breaks and gets removed without the other.
+
+| File | Job |
+|---|---|
+| `spaces.js` | Notices a window being maximised or full-screened, moves it to a workspace of its own and back |
+| `bars.js` | Hides the top bar (or Zorin's taskbar) there, and slides it in when the pointer pushes against its edge |
+| `extension.js` | Joins them, and drops the bar's reserved space on those workspaces only |
+
+It replaces three of the shell's internal methods while it is on: `Workspace.set_builtin_struts`, `LayoutManager._updateActorVisibility` and `WorkspaceTracker._checkWorkspaces`, which would remove the empty desktop a full-screen app came from. It also takes over GNOME's `toggle-fullscreen` shortcut, which ⌃⌘F sends. Those can change between GNOME versions, so `metadata.json` lists only versions it was tested on. Locking the screen turns extensions off, so `spaces.js` remembers its windows until the unlock.
+
+## Setup wizard
+
+`setup.sh` copies the app to `~/.local/share/macos-linux-fusion/app` and opens `src/wizard/wizard.py`, the window. `src/wizard/features.py` does the work and also runs from a terminal. Each feature is a class with `status`, `unsupported`, `add` and `remove`; a feature that is just a GNOME extension needs about six lines.
+
+The keyboard feature only calls `install.sh` and `install.sh --uninstall`, so the two can change separately. From the window, `sudo` is replaced by `pkexec` for that one call, which asks for the password in a dialog.

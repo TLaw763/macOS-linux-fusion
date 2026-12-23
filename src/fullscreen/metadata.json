@@ -1,0 +1,8 @@
+{
+  "uuid": "macos-linux-fusion-fullscreen@tlaw763",
+  "name": "macOS Full Screen",
+  "description": "The maximise button gives a window its own full-screen workspace. Push the pointer against the top of the screen for the top bar.",
+  "shell-version": ["46"],
+  "session-modes": ["user"],
+  "url": "https://github.com/TLaw763/macOS-linux-fusion"
+}
