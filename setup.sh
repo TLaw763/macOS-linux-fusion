@@ -25,8 +25,9 @@ case "${1:-}" in
     # A copy, so that features can be changed later even if this folder is gone.
     if [[ "$REPO" != "$APP" ]]; then
       rm -rf "${APP:?}"
-      mkdir -p "$APP"
-      cp -r "$REPO"/{setup.sh,install.sh,scripts,src} "$APP/"
+      mkdir -p "$APP/scripts"
+      cp -r "$REPO"/{setup.sh,install.sh,src} "$APP/"
+      cp "$REPO/scripts/user_setup.py" "$APP/scripts/"
     fi
     mkdir -p "$(dirname "$ENTRY")"
     cat > "$ENTRY" <<DESKTOP

@@ -39,6 +39,12 @@ timeout 40 /usr/bin/python3 "$ROOT/tests/wizard/click.py" "$W/repo" "$W/refuse" 
 # The installed copy: starts, survives the original folder, and removes itself.
 timeout 3 bash "$W/repo/setup.sh" && { echo "FAIL the wizard closed by itself"; exit 1; } || [[ $? -eq 124 ]]
 echo "ok   setup.sh opens the wizard"
+scripts="$XDG_DATA_HOME/macos-linux-fusion/app/scripts"
+[[ -x "$scripts/user_setup.py" && $(ls -A "$scripts") == user_setup.py ]] || {
+  echo "FAIL expected only the executable user_setup.py in the installed scripts folder"
+  exit 1
+}
+echo "ok   the app includes only the setup helper from scripts"
 entry="$XDG_DATA_HOME/applications/org.macoslinuxfusion.Setup.desktop"
 desktop-file-validate "$entry"
 rm -rf "$W/repo"
